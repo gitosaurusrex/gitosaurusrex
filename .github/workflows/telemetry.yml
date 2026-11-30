@@ -1,0 +1,64 @@
+name: Refresh console telemetry
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      publish_seed:
+        description: 'Publish the verified repository snapshot (initial deployment only)'
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+concurrency:
+  group: console-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Collect aggregate metrics
+        if: ${{ !inputs.publish_seed }}
+        env:
+          GH_TOKEN: ${{ secrets.TELEMETRY_READ_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Add the TELEMETRY_READ_TOKEN Actions repository secret to enable private repository metrics."
+            exit 1
+          fi
+          python3 tools/telemetry.py --owner "$OWNER" --output docs/telemetry.json
+      - name: Build console and profile preview
+        run: |
+          python3 tools/build_site.py _site
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --disable-gpu \
+            --hide-scrollbars --force-device-scale-factor=1 --window-size=1320,930 \
+            --virtual-time-budget=600 --screenshot="$PWD/_site/console.png" "file://$PWD/_site/index.html"
+          test -s _site/console.png
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
