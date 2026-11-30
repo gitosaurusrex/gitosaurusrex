@@ -11,4 +11,4 @@
 
 **[Open the interactive AGT 6000 console ↗](https://gitosaurusrex.github.io/gitosaurusrex/)**
 
-<p><sub>The AGT 6000 console is heavily inspired by the onboard computer designs in Stanley Kubrick’s <em>2001: A Space Odyssey</em>.<br>v1.1 · Released <time datetime="2026-11-30">November 30, 2026</time></sub></p>
+<p><sub>The AGT 6000 console is heavily inspired by the onboard computer designs in Stanley Kubrick’s <em>2001: A Space Odyssey</em>.<br>v1.2 · Released <time datetime="2026-11-30">November 30, 2026</time></sub></p>
