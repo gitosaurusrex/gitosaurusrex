@@ -19,7 +19,17 @@
 .route-pulse{offset-path:path("M31 49V113H148Q152 113 152 109V85Q152 81 148 81H31V145");offset-distance:0%;animation:packet 10s linear infinite}@keyframes packet{to{offset-distance:100%}}
 .weekly{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}.weekly>div{border-top:1px solid #58646c;padding-top:3px;display:flex;gap:5px;align-items:baseline;justify-content:space-between}.weekly small{font:10px var(--mono);color:#bbc7cb}.weekly b{font:700 13px var(--mono)}
 .num[aria-pressed=true]{background:radial-gradient(ellipse at 52% 60%,#efbb64,#dba251 72%,#bd843c);color:#2c2114;border-color:#423b2c;transform:translateY(1.5px);box-shadow:inset 1px 2.5px 3px #614823aa,inset -1px -1px 1px #f1c77e66,0 1px 0 #666052}.num[aria-pressed=true]:hover{filter:brightness(1.03)}
-.panel-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.scope-traces{animation:scope-drift 8s ease-in-out infinite alternate}@keyframes scope-drift{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
+.panel-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .panel-face .scope-traces{animation:phosphor-current 2.7s linear infinite}
+ .panel-face use[href="#sine"]{transform-origin:168px 580px;animation:carrier-phase 3.8s ease-in-out infinite}
+ .panel-face use[href="#slow-wave"]{transform-origin:168px 587px;animation:reference-phase 6.3s ease-in-out infinite alternate}
+}
+@keyframes phosphor-current{0%,38%,44%,77%,84%,100%{opacity:.99}40%,81%{opacity:.87}72%{opacity:.94}}
+@keyframes carrier-phase{0%,100%{transform:translateX(-11px) scale(1,.94)}35%{transform:translateX(8px) scale(.97,1.12)}68%{transform:translateX(14px) scale(1.04,.88)}}
+@keyframes reference-phase{from{transform:translateX(12px) scale(1,.89)}to{transform:translateX(-14px) scale(1.03,1.14)}}
+.count-digits{font-variant-numeric:tabular-nums;display:inline-block;text-align:right}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:620px){.weekly{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.route-pulse{animation:none}}
 .languagebar{animation:reveal-mix 1s ease-out both}.languagebar i{border:0;min-width:0}
@@ -353,6 +363,42 @@ function readLocation(){
  const key=recordsByRoute.get(location.hash.slice(1))||"bio";
  select(key,false,true);
 }
+function commitReadout(out){
+ const total=commitWeeks.reduce((sum,[,n])=>sum+n,0);
+ const counters=[];
+ function counter(value,delay){
+   const group=elem("span"),digits=elem("span","count-digits",String(value));
+   digits.style.minWidth=String(value).length+"ch";
+   digits.setAttribute("aria-hidden","true");
+   group.append(elem("span","sr-only",String(value)),digits);
+   counters.push({digits,value,delay});
+   return group;
+ }
+ const summary=elem("p");
+ summary.append(counter(total,0)," commits authored by @gitosaurusrex on the default branches of the included repositories, "+dateLabel(commitWeeks[0][0],true)+" through "+dateLabel(telemetry.through,true)+". Shared commit IDs count once.");
+ const weeks=elem("div","weekly");
+ for(const [i,[iso,n]] of commitWeeks.entries()){
+   const label=new Date(iso+"T00:00:00Z").toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"});
+   const cell=elem("div"),value=elem("b");
+   value.append(counter(n,i*45));
+   cell.append(elem("small","",label),value);weeks.append(cell);
+ }
+ out.append(summary,weeks);
+ if(held||reduced.matches)return;
+ const start=performance.now(),duration=1000;
+ function advance(now){
+   if(!weeks.isConnected)return;
+   const elapsed=now-start;
+   const finish=held||reduced.matches;
+   for(const {digits,value,delay} of counters){
+     const t=finish?1:Math.max(0,Math.min(1,(elapsed-delay)/duration));
+     const next=String(Math.floor(value*(1-(1-t)**2)));
+     if(digits.textContent!==next)digits.textContent=next;
+   }
+   if(!finish&&elapsed<duration+counters.at(-1).delay)requestAnimationFrame(advance);
+ }
+ advance(start);
+}
 function select(key,fromWall=false,initial=false){
  if(!initial&&current!==key)history.pushState(null,"","#"+routes.get(key));
  current=key;const out=$("readout");out.replaceChildren();const strip=elem("div","strip");strip.append(elem("span","","Information readout"),elem("span","","@gitosaurusrex"));out.append(strip);
@@ -360,7 +406,7 @@ function select(key,fromWall=false,initial=false){
  if(key==="bio"){title("@gitosaurusrex");para("I started as a web engineer building advocacy sites, then engineered the shared platforms behind them and led technical delivery. Over 20 years I delivered more than 500 client implementations. Today I build AI applications and agent workflows for research, publishing and project delivery.");foot("Select a numbered project key to read its record.")}
  else if(key==="career"){title("Career trajectory");const list=elem("ol","trajectory");["Web engineering · Built advocacy sites around campaign deadlines.","Platform engineering · Turned recurring builds into shared tools and integrations.","Technical delivery · Led implementation, launch and production support.","AI applications · Design agent workflows with traceable evidence and human review."].forEach((s,i)=>{const li=elem("li");li.append(elem("b","",pad(i+1)),s);list.append(li)});out.append(list)}
  else if(key==="mix"){title("Language mix");const total=mix.reduce((s,m)=>s+m[1],0),bar=elem("div","languagebar"),legend=elem("div","legend");for(const [name,value,color] of mix){const swatch=elem("i"),segment=elem("i");segment.style.width=value*100/total+"%";swatch.style.background=segment.style.background=color;bar.append(segment);const item=elem("span");item.append(swatch,name+" "+(value*100/total).toFixed(2)+"%");legend.append(item)}out.append(bar,legend);foot(total.toLocaleString("en-US")+" GitHub language bytes · "+telemetry.repositories+" public and private repositories · "+updated)}
- else if(key==="commits"){title("Commit frequency");const sum=commitWeeks.reduce((s,w)=>s+w[1],0);para(sum+" commits authored by @gitosaurusrex on the default branches of the included repositories, "+dateLabel(commitWeeks[0][0],true)+" through "+dateLabel(telemetry.through,true)+". Shared commit IDs count once.");const weeks=elem("div","weekly");for(const [iso,n] of commitWeeks){const label=new Date(iso+"T00:00:00Z").toLocaleDateString("en-GB",{day:"2-digit",month:"short",timeZone:"UTC"});const cell=elem("div");cell.append(elem("small","",label),elem("b","",String(n)));weeks.append(cell)}out.append(weeks);foot("Week starting Monday · through the last complete UTC day · "+updated)}
+ else if(key==="commits"){title("Commit frequency");commitReadout(out);foot("Week starting Monday · through the last complete UTC day · "+updated)}
  else if(key==="workflow"){title("Editorial agent workflow");para("A research agent gathers source material. A drafting agent turns it into copy, and an independent reviewer checks the claims against those sources. A failed check sends the claim back for revision. I approve the edition before publication.");foot("AI industry newsletter · 23 published editions · project key 08")}
  else if(key==="public"||key==="private"){const priv=key==="private";title(priv?"Private projects":"Public projects");const list=elem("div","index-actions actions");projects.slice(priv?7:0,priv?14:7).forEach((p,i)=>{const n=i+(priv?7:0),b=elem("button","index-button",pad(n+1)+"  "+p[0]);b.onclick=()=>select("p"+n);list.append(b)});out.append(list)}
  else{const n=Number(key.slice(1)),p=projects[n];title(p[1]);strip.firstChild.textContent=(n<7?"Public":"Private")+" project  /  "+pad(n+1);para(p[2]);const stack=elem("div","stack");stack.append(elem("strong","","STACK"),p[3]);out.append(stack);if(p[4]){const links=elem("div","actions");links.append(projectLink("Repository","https://github.com/gitosaurusrex/"+p[4]));if(p[5])links.append(projectLink(p[6],p[5]));out.append(links)}}
