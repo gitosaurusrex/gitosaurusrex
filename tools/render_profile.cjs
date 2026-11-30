@@ -109,11 +109,11 @@ const picture=r=>'<picture><source media="(max-width: 600px)" srcset="'+base+r.i
 function bank(items){
   return '<p>'+items.map(r=>'<a href="'+site+"#"+r.route+'" title="'+xml(r.accessible)+'"><img src="'+base+r.id+'-key.svg" width="109" alt="'+xml(r.accessible)+'"></a>').join(" ")+'</p>';
 }
-function makeReadme(records) {
+function makeReadme(records,footer) {
   const controls=records.filter(r=>r.number===undefined),projects=records.filter(r=>r.number!==undefined);
   const lines=['<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+base+'wall-still.svg?v=3"><img src="'+base+'wall.svg?v=3" width="100%" alt="AGT 6000 telemetry wall with language mix, weekly commits and agent workflow"></picture>',"",
     picture(records[0]),"",bank(controls),"","**PROJECT REGISTRY**","",bank(projects.slice(0,7)),bank(projects.slice(7)),"",
-    "**[Open the interactive AGT 6000 console ↗]("+site+")**",""];
+    "**[Open the interactive AGT 6000 console ↗]("+site+")**","","<p><sub>"+footer+"</sub></p>",""];
   return lines.join("\n");
 }
 async function main() {
@@ -139,7 +139,10 @@ async function main() {
       await fs.writeFile(path.join(assets,"bio"+suffix+".svg"),await panelSvg(page,records[0],font));
     }
     for(const r of records)await fs.writeFile(path.join(assets,r.id+"-key.svg"),keySvg(r));
-    if(process.argv[3])await fs.writeFile(process.argv[3],makeReadme(records));
+    if(process.argv[3]){
+      const footer=await page.locator(".console-footer small").innerHTML();
+      await fs.writeFile(process.argv[3],makeReadme(records,footer));
+    }
   }finally{await browser.close()}
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

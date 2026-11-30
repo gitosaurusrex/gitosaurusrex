@@ -30,6 +30,8 @@
 @keyframes reference-phase{from{transform:translateX(12px) scale(1,.89)}to{transform:translateX(-14px) scale(1.03,1.14)}}
 .count-digits{font-variant-numeric:tabular-nums;display:inline-block;text-align:right}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.console-footer{margin:16px 0 0;padding:10px 2px 0;border-top:1px solid #273034;color:#99a5a8}
+.console-footer small{display:block;font:12px/1.6 var(--mono)}
 @media(max-width:620px){.weekly{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.route-pulse{animation:none}}
 .languagebar{animation:reveal-mix 1s ease-out both}.languagebar i{border:0;min-width:0}
@@ -69,7 +71,8 @@
 <section class="desk" aria-label="Information and console controls"><div class="middle"><div class="surround"><div class="readout" id="readout" role="region" aria-label="Information readout" aria-live="polite" aria-atomic="true" tabindex="-1"></div></div>
 <div class="control-panel"><h2 class="section-name">Display control</h2><div class="control-keys" id="controls"></div></div></div>
 <section class="catalog" aria-labelledby="registry-title"><div class="cat-head"><h2 id="registry-title">Project registry</h2></div>
-<div class="number-row" id="registry"></div></section></section></main>
+<div class="number-row" id="registry"></div></section></section>
+<footer class="console-footer"><small>The AGT 6000 console is heavily inspired by the onboard computer designs in Stanley Kubrick’s <em>2001: A Space Odyssey</em>.<br>v1.0 · Released <time datetime="2026-11-30">November 30, 2026</time></small></footer></main>
 <script type="text/plain" id="orbitron-license">Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: "Orbitron"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
