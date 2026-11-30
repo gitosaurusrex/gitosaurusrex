@@ -1,0 +1,16 @@
+{
+  "project-early-warning-agent": "Flags delivery risks in Jira, GitHub and Slack and links each warning to the evidence. Replay a finished project to see what the team could have known on a given day.",
+  "bluesky-feed-builder": "Choose people, lists and keywords, preview the posts that match, and publish a custom feed to Bluesky.",
+  "bookmark-bindery": "Open a browser export, find duplicates and move links between folders. Export the cleaned collection back to your browser.",
+  "the-stacks": "Curate a library of films, television, music and games. Readers can follow credits across titles and browse the collection in four languages.",
+  "lab-to-hub": "Move GitLab repositories to GitHub in batches. The scripts inventory projects, clean their histories and record the outcome of each import.",
+  "scrum-study-course": "Practice the judgment behind Scrum with 160 original questions, timed rehearsals and spaced flashcards. Study progress stays in the browser.",
+  "card-creator": "Children combine pictures, facts and titles into cards sized for a school project board. Print the sheet, cut out the cards and arrange the display.",
+  "private/08": "23 published editions. Research, drafting and independent fact-checking run as separate assignments. I review the evidence and make the final publication decision.",
+  "private/09": "A briefing moves forward in time while a motel sequence unfolds backward. I use a shared story bible and screenplay to keep the two timelines and their visual continuity aligned.",
+  "private/10": "Before drafting an essay, I test its premise, look for earlier work and ask an agent to challenge the argument. Source notes stay with each revision.",
+  "private/11": "Scheduled research turns AI developments into sourced briefings. I use those records to develop columns, check the claims and decide what to publish.",
+  "private/12": "A shared story bible distinguishes what happened from what each narrator believes. Agents can flag continuity errors while preserving disagreements that belong in the story.",
+  "private/13": "The companion site turns the anthology’s fictional records into a browsable archive. Readers can follow incidents through case files, fragments and chronological indexes.",
+  "private/14": "Review proposed renames and folder changes against a browser export. Approved edits produce a new import file with a record of the decisions."
+}

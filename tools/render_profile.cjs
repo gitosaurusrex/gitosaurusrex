@@ -105,7 +105,7 @@ function keySvg(record) {
 }
 
 const base=site+"profile/v2/";
-const picture=r=>'<picture><source media="(max-width: 600px)" srcset="'+base+r.id+'-small.svg"><img src="'+base+r.id+'.svg" width="100%" alt="'+xml(r.alt)+'"></picture>';
+const picture=r=>'<picture><source media="(max-width: 600px)" srcset="'+base+r.id+'-small.svg?v=1.1"><img src="'+base+r.id+'.svg?v=1.1" width="100%" alt="'+xml(r.alt)+'"></picture>';
 function bank(items){
   return '<p>'+items.map(r=>'<a href="'+site+"#"+r.route+'" title="'+xml(r.accessible)+'"><img src="'+base+r.id+'-key.svg" width="109" alt="'+xml(r.accessible)+'"></a>').join(" ")+'</p>';
 }
@@ -130,8 +130,9 @@ async function main() {
       for(const [p,i] of projectEntries)records.push({id:"p"+i,label:p[0],number:pad(i+1),private:!p[4],accessible:pad(i+1)+" · "+p[0]+" · "+(p[4]?"public":"private")+" project"});
       for(const r of records)r.route=routes.get(r.id);
       records[0].alt=document.querySelector("#readout h1").innerText+". "+document.querySelector("#readout p").innerText;
-      const face=[...document.styleSheets[0].cssRules].find(r=>r.type===CSSRule.FONT_FACE_RULE);
-      return {records,font:{css:face.cssText,license:document.getElementById("orbitron-license").textContent}};
+      const faces=[...document.styleSheets[0].cssRules].filter(r=>r.type===CSSRule.FONT_FACE_RULE);
+      const licenses=["orbitron-license","recursive-license"].map(id=>document.getElementById(id).textContent);
+      return {records,font:{css:faces.map(face=>face.cssText).join("\n"),license:licenses.join("\n\n")}};
     });
     await page.addStyleTag({content:'.actions,.wall,.control-panel,.catalog{display:none!important}.instrument,.desk,.middle{display:block;width:100%;max-width:none;margin:0;padding:0;border:0}.surround{width:100%}.readout{height:auto;min-height:0}.readout h1{margin-top:14px}.weekly{margin-bottom:7px}'});
     for(const [width,suffix] of [[820,""],[355,"-small"]]){

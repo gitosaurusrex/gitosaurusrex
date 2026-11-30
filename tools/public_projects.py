@@ -16,14 +16,20 @@ def merge_projects(curated, repositories, owner):
     for record in curated:
         # A missing public repository leaves its key vacant. The private
         # aliases and their bookmarked key numbers stay in their original slots.
-        if len(record) > 4 and not public.pop(record[4].casefold(), None):
+        if len(record) == 4:
+            result.append(record.copy())
+            continue
+        repo = public.pop(record[4].casefold(), None)
+        if repo is None:
             result.append(None)
-        else:
-            result.append(record)
+            continue
+        featured = record.copy()
+        featured[2] = repo.get("description")
+        result.append(featured)
     for repo in sorted(public.values(), key=lambda r: (r["created_at"], r["id"])):
         slug = repo["name"]
         label = re.sub(r"[-_]+", " ", slug).strip() or slug
-        record = [label, label, repo.get("description") or "No repository description provided.",
+        record = [label, label, repo.get("description"),
                   repo.get("language") or "Language not reported by GitHub.", slug]
         homepage = (repo.get("homepage") or "").strip()
         try:
@@ -34,6 +40,20 @@ def merge_projects(curated, repositories, owner):
             pass  # GitHub accepts free-form values in its homepage field.
         result.append(record)
     return result
+
+
+def apply_descriptions(projects, overrides):
+    if not isinstance(overrides, dict) or not all(isinstance(v, str) for v in overrides.values()):
+        raise ValueError("project-descriptions.json must map project keys to text.")
+    descriptions = {key.casefold(): value.strip() for key, value in overrides.items()}
+    for number, project in enumerate(projects, 1):
+        if project is None:
+            continue
+        public = len(project) > 4
+        key = project[4].casefold() if public else f"private/{number:02d}"
+        about = (project[2] or "").strip() if public else ""
+        project[2] = descriptions.get(key) or about or None
+    return projects
 
 
 def discover(curated, owner):

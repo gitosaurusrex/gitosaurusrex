@@ -1,6 +1,9 @@
 name: Refresh console telemetry
 
 on:
+  push:
+    branches: [main]
+    paths: [project-descriptions.json]
   schedule:
     - cron: '17 3 * * *'
       timezone: America/New_York
@@ -43,6 +46,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           OWNER: ${{ github.repository_owner }}
         run: |
+          python3 -m unittest discover -s tools -p 'test_public_projects.py'
           python3 tools/build_site.py _site --discover-public "$OWNER"
       - name: Build profile preview
         run: |
