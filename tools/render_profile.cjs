@@ -1,4 +1,4 @@
-// Render GitHub-native disclosure keys and their readouts from the same console
+// Render linked profile keys and the owner readout from the same console
 // and snapshot as Pages. GitHub's image proxy can display self-contained SVG.
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -24,7 +24,7 @@ async function renderWall(page) {
       fixed:[1,5,6].includes(i)
     }));
     const panel=w.querySelector(".panel-face");
-    return {width:outer.width,height:outer.height,screens,panel:{...frame(panel),graphic:panel.innerHTML,photo:w.querySelector(".hal img").src}};
+    return {motionCss:document.getElementById("chart-motion").textContent,width:outer.width,height:outer.height,screens,panel:{...frame(panel),graphic:panel.innerHTML,photo:w.querySelector(".hal img").src}};
   });
   const frame = r => 'x="'+r.x+'" y="'+r.y+'" width="'+r.width+'" height="'+r.height+'"';
   const displays = geometry.screens.map((s,i)=>{
@@ -40,13 +40,12 @@ async function renderWall(page) {
     '@keyframes lit{0%,44%,100%{opacity:1}50%,94%{opacity:0}}@keyframes unlit{0%,44%,100%{opacity:0}50%,94%{opacity:1}}'+
     '.scope-traces{animation:scope 8s ease-in-out infinite alternate}@keyframes scope{from{transform:translateX(-5px)}to{transform:translateX(5px)}}'+
     '.route-pulse{offset-path:path("M31 49V113H148Q152 113 152 109V85Q152 81 148 81H31V145");animation:packet 10s linear infinite}@keyframes packet{to{offset-distance:100%}}'+
-    '.channel-1 .diagram rect:not(:first-child){transform-box:fill-box;transform-origin:left;animation:meter 8s infinite}@keyframes meter{0%{transform:scaleX(.02)}12%,100%{transform:scaleX(1)}}'+
-    '.channel-6 polyline{stroke-dasharray:600;animation:draw 8s infinite}@keyframes draw{0%{stroke-dashoffset:600}25%,100%{stroke-dashoffset:0}}'+
+    geometry.motionCss+
     '@media(prefers-reduced-motion:reduce){*{animation:none!important}svg.code>g.diagram,svg.diagram>g.code{opacity:0}}</style>'+
     '<rect width="100%" height="100%" fill="#000"/>'+
     displays.join("")+'<svg '+frame(geometry.panel)+' viewBox="0 0 330 990" overflow="hidden"><image x="-25" y="-31" width="385" height="1057" href="'+geometry.panel.photo+'"/>'+geometry.panel.graphic+'</svg></svg>';
   await fs.writeFile(path.join(assets,"wall.svg"),svg);
-  await fs.writeFile(path.join(assets,"wall-still.svg"),svg.replace("</style>",'*{animation:none!important}svg.code>g.diagram,svg.diagram>g.code{opacity:0}</style>'));
+  await fs.writeFile(path.join(assets,"wall-still.svg"),svg.replace("</style>",'*{animation:none!important}.commit-still{display:inline}.commit-motion{display:none}svg.code>g.diagram,svg.diagram>g.code{opacity:0}</style>'));
 }
 
 // Measure the console's own line breaks in Chromium. Emit native SVG text
@@ -106,29 +105,15 @@ function keySvg(record) {
 }
 
 const base=site+"profile/v2/";
-const target=id=>"agt-"+id;
 const picture=r=>'<picture><source media="(max-width: 600px)" srcset="'+base+r.id+'-small.svg"><img src="'+base+r.id+'.svg" width="100%" alt="'+xml(r.alt)+'"></picture>';
 function bank(items){
-  return '<p>'+items.map(r=>'<a href="#user-content-'+target(r.id)+'" title="'+xml(r.accessible)+'"><img src="'+base+r.id+'-key.svg" width="109" alt="'+xml(r.accessible)+'"></a>').join(" ")+'</p>';
+  return '<p>'+items.map(r=>'<a href="'+site+"#"+r.route+'" title="'+xml(r.accessible)+'"><img src="'+base+r.id+'-key.svg" width="109" alt="'+xml(r.accessible)+'"></a>').join(" ")+'</p>';
 }
 function makeReadme(records) {
-  const [bio,...rest]=records;
   const controls=records.filter(r=>r.number===undefined),projects=records.filter(r=>r.number!==undefined);
-  const lines=['<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+base+'wall-still.svg"><img src="'+base+'wall.svg" width="100%" alt="AGT 6000: eight animated telemetry screens and a green oscilloscope"></picture>',"",
-    '<details open name="agt-mode"><summary><strong>INFORMATION READOUT</strong></summary>','<a id="'+target("bio")+'"></a>',"",picture(bio),"","</details>","",
-    bank(controls),"","**PROJECT REGISTRY**","",bank(projects.slice(0,7)),bank(projects.slice(7)),"",
-    '<details name="agt-mode"><summary><strong>RECORD ACCESS</strong></summary>',""];
-  for(const [label,group] of [["Display control",rest.filter(r=>!r.number)],["Channels 01–07",projects.slice(0,7)],["Channels 08–14",projects.slice(7)]]){
-    lines.push('<details name="agt-bank"><summary>'+label+'</summary>',"");
-    for(const r of group){
-      lines.push('<details name="agt-record"><summary>'+xml(r.accessible)+'</summary>','<a id="'+target(r.id)+'"></a>',"",picture(r),"");
-      const links=r.links.map(([name,href])=>'['+name+']('+href+')');
-      links.push('[Return to controls](#user-content-'+target("bio")+')');
-      lines.push(links.join(" · "),"","</details>","");
-    }
-    lines.push("</details>","");
-  }
-  lines.push("</details>","","**[Open the interactive AGT 6000 console ↗]("+site+")**","");
+  const lines=['<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+base+'wall-still.svg?v=3"><img src="'+base+'wall.svg?v=3" width="100%" alt="AGT 6000 telemetry wall with language mix, weekly commits and agent workflow"></picture>',"",
+    picture(records[0]),"",bank(controls),"","**PROJECT REGISTRY**","",bank(projects.slice(0,7)),bank(projects.slice(7)),"",
+    "**[Open the interactive AGT 6000 console ↗]("+site+")**",""];
   return lines.join("\n");
 }
 async function main() {
@@ -143,23 +128,17 @@ async function main() {
     const {records,font}=await page.evaluate(()=>{
       const records=[["bio","Owner profile"],["career","Career history"],["mix","Language mix"],["commits","Commits / week"],["workflow","Agent workflow"]].map(([id,label])=>({id,label,accessible:label}));
       projects.forEach((p,i)=>records.push({id:"p"+i,label:p[0],number:pad(i+1),private:i>=7,accessible:pad(i+1)+" · "+p[0]+" · "+(i>=7?"private":"public")+" project"}));
-      for(const r of records){
-        select(r.id,false,true);
-        r.links=[...document.querySelectorAll("#readout .actions a")].map(a=>[a.textContent,a.href]);
-        r.alt=["mix","commits"].includes(r.id)?r.label+" · nightly telemetry":document.querySelector("#readout h1").innerText+". "+[...document.querySelectorAll("#readout p,#readout .stack,#readout li")].map(e=>e.innerText.replace(/^STACK/,"Stack: ").replace(/^(\d\d)(?=\S)/,"$1 ")).join(" ");
-      }
+      for(const r of records)r.route=routes.get(r.id);
+      records[0].alt=document.querySelector("#readout h1").innerText+". "+document.querySelector("#readout p").innerText;
       const face=[...document.styleSheets[0].cssRules].find(r=>r.type===CSSRule.FONT_FACE_RULE);
       return {records,font:{css:face.cssText,license:document.getElementById("orbitron-license").textContent}};
     });
     await page.addStyleTag({content:'.actions,.wall,.control-panel,.catalog{display:none!important}.instrument,.desk,.middle{display:block;width:100%;max-width:none;margin:0;padding:0;border:0}.surround{width:100%}.readout{height:auto;min-height:0}.readout h1{margin-top:14px}.weekly{margin-bottom:7px}'});
     for(const [width,suffix] of [[820,""],[355,"-small"]]){
       await page.setViewportSize({width,height:900});
-      for(const r of records){
-        await page.evaluate(id=>select(id,false,true),r.id);
-        await fs.writeFile(path.join(assets,r.id+suffix+".svg"),await panelSvg(page,r,font));
-        if(!suffix)await fs.writeFile(path.join(assets,r.id+"-key.svg"),keySvg(r));
-      }
+      await fs.writeFile(path.join(assets,"bio"+suffix+".svg"),await panelSvg(page,records[0],font));
     }
+    for(const r of records)await fs.writeFile(path.join(assets,r.id+"-key.svg"),keySvg(r));
     if(process.argv[3])await fs.writeFile(process.argv[3],makeReadme(records));
   }finally{await browser.close()}
 }

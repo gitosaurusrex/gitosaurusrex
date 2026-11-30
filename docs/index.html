@@ -22,6 +22,15 @@
 .panel-face{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.scope-traces{animation:scope-drift 8s ease-in-out infinite alternate}@keyframes scope-drift{from{transform:translateX(-5px)}to{transform:translateX(5px)}}
 @media(max-width:620px){.weekly{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.route-pulse{animation:none}}
+.languagebar{animation:reveal-mix 1s ease-out both}.languagebar i{border:0;min-width:0}
+@keyframes reveal-mix{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+</style>
+<style id="chart-motion">
+.language-meter{transform-box:fill-box;transform-origin:left;animation:fill-meter .95s ease-out both}
+@keyframes fill-meter{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.commit-still{display:none}
+.hold .commit-still{display:inline}.hold .commit-motion{display:none}
+@media(prefers-reduced-motion:reduce){.language-meter{animation:none}.commit-still{display:inline}.commit-motion{display:none}}
 </style></head>
 <body><main class="instrument" aria-label="@gitosaurusrex spacecraft project console">
 <section class="wall" aria-label="Eight telemetry displays surrounding AGT 6000"><div class="wing" id="left"></div>
@@ -277,18 +286,33 @@ function languagePlot(){
  const rows=displayed.map(([name,bytes],i)=>{
    const y=45+i*15,percent=100*bytes/total;
    return '<text x="12" y="'+y+'" style="font:900 9px Arial,sans-serif;letter-spacing:.35px">'+escapeText(name.toUpperCase().slice(0,12))+'</text>'+
-     '<rect x="82" y="'+(y-7)+'" height="7" width="'+(55*bytes/maxBytes)+'" fill="currentColor"/>'+
+     '<rect class="language-meter" x="82" y="'+(y-7)+'" height="7" width="'+(55*bytes/maxBytes)+'" fill="currentColor"/>'+
      '<text x="168" y="'+y+'" text-anchor="end" style="font:8.5px Consolas,monospace;letter-spacing:0">'+percent.toFixed(1)+'%</text>';
  }).join("");
  return meterHeader("LANGUAGE MIX")+rows+svgText(12,168,"BYTES  /  "+telemetry.repositories+" REPOSITORIES",6.5);
 }
 function commitPlot(){
  const values=commitWeeks.map(w=>w[1]),ceiling=Math.max(10,Math.ceil(Math.max(...values)/10)*10);
- const coords=values.map((n,i)=>[26+i*140/(values.length-1),133-n*84/ceiling]);
- const points=coords.map(p=>p.join(",")).join(" ");
+ const baseline=133,stagger=80,rise=480,end=(values.length-1)*stagger+rise;
+ const coords=values.map((n,i)=>[26+i*140/Math.max(1,values.length-1),baseline-n*84/ceiling]);
+ // Use one clock for every vertex and marker so the trace stays connected.
+ const frames=[];
+ for(let ms=0;ms<=end;ms+=stagger){
+   frames.push(coords.map(([x,y],i)=>{
+     const t=Math.max(0,Math.min(1,(ms-i*stagger)/rise));
+     return [x,baseline+(y-baseline)*(1-(1-t)**3)];
+   }));
+ }
+ const points=row=>row.map(([x,y])=>x.toFixed(3)+","+y.toFixed(3)).join(" ");
+ const animate=(attr,samples)=>'<animate attributeName="'+attr+'" values="'+samples.join(";")+'" dur="'+end+'ms" calcMode="linear" fill="freeze"/>';
+ function trace(moving){
+   return '<g class="'+(moving?'commit-motion':'commit-still')+'"><polyline points="'+points(coords)+'" fill="none" stroke="currentColor" stroke-width="1.8">'+
+     (moving?animate("points",frames.map(points)):"")+'</polyline>'+
+     coords.map(([x,y],i)=>'<rect x="'+(x-1.7)+'" y="'+(y-1.7)+'" width="3.4" height="3.4" fill="currentColor">'+
+       (moving?animate("y",frames.map(row=>(row[i][1]-1.7).toFixed(3))):"")+'</rect>').join("")+'</g>';
+ }
  return meterHeader("COMMITS / WEEK")+grid(26,49,140,84,11,4)+svgText(7,53,String(ceiling),8)+svgText(13,135,"0",8)+
- '<polyline points="'+points+'" fill="none" stroke="currentColor" stroke-width="1.8"/>'+
- coords.map(([x,y])=>'<rect x="'+(x-1.7)+'" y="'+(y-1.7)+'" width="3.4" height="3.4" fill="currentColor"/>').join("")+
+ trace(false)+trace(true)+
  svgText(23,147,dateLabel(commitWeeks[0][0]).toUpperCase(),7)+svgText(135,147,dateLabel(commitWeeks.at(-1)[0]).toUpperCase(),7)+svgText(12,168,"WEEK START  /  UTC",6.5);
 }
 function agentPlot(){
@@ -322,7 +346,16 @@ function buildWall(){channels.forEach(([code,sub,tone,ink,target,label,graphic],
 function setHold(value){held=value;document.body.classList.toggle("hold",value);const key=$("hold");key.setAttribute("aria-pressed",String(value));key.textContent=value?"Resume displays":"Hold displays"}
 function tick(){if(held||document.hidden)return;const rotating=[0,2,3,4,7];const c=document.querySelectorAll(".channel")[rotating[phase++%rotating.length]];c.dataset.view=c.dataset.view==="code"?"diagram":"code"}
 function projectLink(label,url){const a=elem("a","",label+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
-function select(key,fromWall=false,initial=false){current=key;const out=$("readout");out.replaceChildren();const strip=elem("div","strip");strip.append(elem("span","","Information readout"),elem("span","","@gitosaurusrex"));out.append(strip);
+const routes=new Map([["bio","owner"],["career","career"],["mix","telemetry/languages"],["commits","telemetry/commits"],["workflow","workflow"],["public","index/public"],["private","index/private"]]);
+projects.forEach((p,i)=>routes.set("p"+i,"project/"+(i<7?p[4]:pad(i+1))));
+const recordsByRoute=new Map([...routes].map(([key,route])=>[route,key]));
+function readLocation(){
+ const key=recordsByRoute.get(location.hash.slice(1))||"bio";
+ select(key,false,true);
+}
+function select(key,fromWall=false,initial=false){
+ if(!initial&&current!==key)history.pushState(null,"","#"+routes.get(key));
+ current=key;const out=$("readout");out.replaceChildren();const strip=elem("div","strip");strip.append(elem("span","","Information readout"),elem("span","","@gitosaurusrex"));out.append(strip);
  const title=t=>out.append(elem("h1",t==="@gitosaurusrex"?"handle":"",t)),para=t=>out.append(elem("p","",t)),foot=t=>out.append(elem("div","foot",t));
  if(key==="bio"){title("@gitosaurusrex");para("I started as a web engineer building advocacy sites, then engineered the shared platforms behind them and led technical delivery. Over 20 years I delivered more than 500 client implementations. Today I build AI applications and agent workflows for research, publishing and project delivery.");foot("Select a numbered project key to read its record.")}
  else if(key==="career"){title("Career trajectory");const list=elem("ol","trajectory");["Web engineering · Built advocacy sites around campaign deadlines.","Platform engineering · Turned recurring builds into shared tools and integrations.","Technical delivery · Led implementation, launch and production support.","AI applications · Design agent workflows with traceable evidence and human review."].forEach((s,i)=>{const li=elem("li");li.append(elem("b","",pad(i+1)),s);list.append(li)});out.append(list)}
@@ -342,5 +375,5 @@ function controls(){for(const [key,label] of [["bio","Owner profile"],["career",
   b.append(elem("b","",pad(i+1)),elem("span","",p[0]));b.onclick=()=>select("p"+i);
   $("registry").append(b);
  })}
-buildWall();controls();setHold(held);select("bio",false,true);setInterval(tick,2100);reduced.addEventListener("change",e=>setHold(e.matches));
+buildWall();controls();setHold(held);readLocation();window.addEventListener("hashchange",readLocation);setInterval(tick,2100);reduced.addEventListener("change",e=>setHold(e.matches));
 </script><style>.index-button{padding:4px 8px;color:#e1edf0;background:#12191c;border:1px solid #71838a;font:12px var(--panel);text-align:left}.index-button:hover{background:#283437}</style></body></html>
