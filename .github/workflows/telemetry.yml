@@ -45,6 +45,10 @@ jobs:
             --hide-scrollbars --force-device-scale-factor=1 --window-size=1320,930 \
             --virtual-time-budget=600 --screenshot="$PWD/_site/console.png" "file://$PWD/_site/index.html"
           test -s _site/console.png
+      - name: Render inline profile controls and readouts
+        run: |
+          npm install --prefix "$RUNNER_TEMP/agt-renderer" --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.62.1
+          NODE_PATH="$RUNNER_TEMP/agt-renderer/node_modules" node tools/render_profile.cjs _site
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: _site
