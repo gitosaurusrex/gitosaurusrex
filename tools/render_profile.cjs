@@ -127,7 +127,7 @@ async function main() {
     await renderWall(page);
     const {records,font}=await page.evaluate(()=>{
       const records=[["bio","Owner profile"],["career","Career history"],["mix","Language mix"],["commits","Commits / week"],["workflow","Agent workflow"]].map(([id,label])=>({id,label,accessible:label}));
-      projects.forEach((p,i)=>records.push({id:"p"+i,label:p[0],number:pad(i+1),private:i>=7,accessible:pad(i+1)+" · "+p[0]+" · "+(i>=7?"private":"public")+" project"}));
+      for(const [p,i] of projectEntries)records.push({id:"p"+i,label:p[0],number:pad(i+1),private:!p[4],accessible:pad(i+1)+" · "+p[0]+" · "+(p[4]?"public":"private")+" project"});
       for(const r of records)r.route=routes.get(r.id);
       records[0].alt=document.querySelector("#readout h1").innerText+". "+document.querySelector("#readout p").innerText;
       const face=[...document.styleSheets[0].cssRules].find(r=>r.type===CSSRule.FONT_FACE_RULE);

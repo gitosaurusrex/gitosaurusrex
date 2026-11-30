@@ -32,6 +32,7 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .console-footer{margin:16px 0 0;padding:10px 2px 0;border-top:1px solid #273034;color:#99a5a8}
 .console-footer small{display:block;font:12px/1.6 var(--mono)}
+.readout h1,.readout p,.index-button{overflow-wrap:anywhere}
 @media(max-width:620px){.weekly{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.route-pulse{animation:none}}
 .languagebar{animation:reveal-mix 1s ease-out both}.languagebar i{border:0;min-width:0}
@@ -232,8 +233,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
   ]
 }
 </script>
-<script>
-const projects=[
+<script type="application/json" id="projects">[
 ["Early Warning Agent","Project Early Warning Agent","Flags delivery risks in Jira, GitHub and Slack and links each warning to the evidence. Replay a finished project to see what the team could have known on a given day.","Python · Jinja · Jira, GitHub & Slack APIs","project-early-warning-agent","https://mvp-atlas-demo.onrender.com/","Demo · access required"],
 ["Bluesky Feed Builder","Bluesky Feed Builder","Choose people, lists and keywords, preview the posts that match, and publish a custom feed to Bluesky.","TypeScript · Hono · AT Protocol · libSQL","bluesky-feed-builder","https://bluesky-feed-builder.vercel.app","Open app"],
 ["Bookmark Bindery","Bookmark Bindery","Open a browser export, find duplicates and move links between folders. Export the cleaned collection back to your browser.","HTML · JavaScript · Browser File API","bookmark-bindery","https://bookmark-bindery.onrender.com","Open app"],
@@ -248,7 +248,10 @@ const projects=[
 ["Fiction Anthology","Fiction anthology workspace","A shared story bible distinguishes what happened from what each narrator believes. Agents can flag continuity errors while preserving disagreements that belong in the story.","Obsidian · Markdown · Python"],
 ["Fiction Archive","Fiction archive browser","The companion site turns the anthology’s fictional records into a browsable archive. Readers can follow incidents through case files, fragments and chronological indexes.","JavaScript · HTML · CSS · Node.js"],
 ["Bookmark Audit","Bookmark audit workflow","Review proposed renames and folder changes against a browser export. Approved edits produce a new import file with a record of the decisions.","Python · Obsidian · HTML bookmark exports"]
-];
+]</script>
+<script>
+const projects=JSON.parse(document.getElementById("projects").textContent);
+const projectEntries=projects.map((project,index)=>[project,index]).filter(([project])=>project);
 const telemetry=JSON.parse(document.getElementById("telemetry").textContent);
 const languageColors={Python:"#c3e5f6",HTML:"#789fbf",TypeScript:"#e3b967",JavaScript:"#d77f54",CSS:"#b9c9a0",Shell:"#89a9a7",PowerShell:"#c3a8ce",Jinja:"#d6d4bd"};
 const mix=Object.entries(telemetry.languages).sort((a,b)=>b[1]-a[1]).map(([name,n])=>[name,n,languageColors[name]||"#ccd9da"]);
@@ -360,7 +363,10 @@ function setHold(value){held=value;document.body.classList.toggle("hold",value);
 function tick(){if(held||document.hidden)return;const rotating=[0,2,3,4,7];const c=document.querySelectorAll(".channel")[rotating[phase++%rotating.length]];c.dataset.view=c.dataset.view==="code"?"diagram":"code"}
 function projectLink(label,url){const a=elem("a","",label+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 const routes=new Map([["bio","owner"],["career","career"],["mix","telemetry/languages"],["commits","telemetry/commits"],["workflow","workflow"],["public","index/public"],["private","index/private"]]);
-projects.forEach((p,i)=>routes.set("p"+i,"project/"+(i<7?p[4]:pad(i+1))));
+for(const [p,i] of projectEntries){
+ const slug=p[4];
+ routes.set("p"+i,"project/"+(slug?(/^\d+$/.test(slug)?"repo/":"")+slug:pad(i+1)));
+}
 const recordsByRoute=new Map([...routes].map(([key,route])=>[route,key]));
 function readLocation(){
  const key=recordsByRoute.get(location.hash.slice(1))||"bio";
@@ -411,14 +417,25 @@ function select(key,fromWall=false,initial=false){
  else if(key==="mix"){title("Language mix");const total=mix.reduce((s,m)=>s+m[1],0),bar=elem("div","languagebar"),legend=elem("div","legend");for(const [name,value,color] of mix){const swatch=elem("i"),segment=elem("i");segment.style.width=value*100/total+"%";swatch.style.background=segment.style.background=color;bar.append(segment);const item=elem("span");item.append(swatch,name+" "+(value*100/total).toFixed(2)+"%");legend.append(item)}out.append(bar,legend);foot(total.toLocaleString("en-US")+" GitHub language bytes · "+telemetry.repositories+" public and private repositories · "+updated)}
  else if(key==="commits"){title("Commit frequency");commitReadout(out);foot("Week starting Monday · through the last complete UTC day · "+updated)}
  else if(key==="workflow"){title("Editorial agent workflow");para("A research agent gathers source material. A drafting agent turns it into copy, and an independent reviewer checks the claims against those sources. A failed check sends the claim back for revision. I approve the edition before publication.");foot("AI industry newsletter · 23 published editions · project key 08")}
- else if(key==="public"||key==="private"){const priv=key==="private";title(priv?"Private projects":"Public projects");const list=elem("div","index-actions actions");projects.slice(priv?7:0,priv?14:7).forEach((p,i)=>{const n=i+(priv?7:0),b=elem("button","index-button",pad(n+1)+"  "+p[0]);b.onclick=()=>select("p"+n);list.append(b)});out.append(list)}
- else{const n=Number(key.slice(1)),p=projects[n];title(p[1]);strip.firstChild.textContent=(n<7?"Public":"Private")+" project  /  "+pad(n+1);para(p[2]);const stack=elem("div","stack");stack.append(elem("strong","","STACK"),p[3]);out.append(stack);if(p[4]){const links=elem("div","actions");links.append(projectLink("Repository","https://github.com/gitosaurusrex/"+p[4]));if(p[5])links.append(projectLink(p[6],p[5]));out.append(links)}}
+ else if(key==="public"||key==="private"){
+   title(key==="public"?"Public projects":"Private projects");
+   const list=elem("div","index-actions actions");
+   for(const [project,index] of projectEntries){
+     const visibility=project[4]?"public":"private";
+     if(visibility!==key)continue;
+     const button=elem("button","index-button",pad(index+1)+"  "+project[0]);
+     button.onclick=()=>select("p"+index);
+     list.append(button);
+   }
+   out.append(list);
+ }
+ else{const n=Number(key.slice(1)),p=projects[n];title(p[1]);strip.firstChild.textContent=(p[4]?"Public":"Private")+" project  /  "+pad(n+1);para(p[2]);const stack=elem("div","stack");stack.append(elem("strong","","STACK"),p[3]);out.append(stack);if(p[4]){const links=elem("div","actions");links.append(projectLink("Repository","https://github.com/gitosaurusrex/"+p[4]));if(p[5])links.append(projectLink(p[6],p[5]));out.append(links)}}
  document.querySelectorAll("[data-record]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.record===key)));
  if(!initial){const rect=out.getBoundingClientRect();if(rect.top<0||rect.bottom>innerHeight)out.scrollIntoView({block:"nearest",behavior:"instant"})}
 }
 function controls(){for(const [key,label] of [["bio","Owner profile"],["career","Career history"],["mix","Language mix"],["public","Public index"],["private","Private index"],["hold","Hold displays"]]){const b=elem("button","cmd",label);b.id=key==="hold"?key:"cmd-"+key;if(key==="hold")b.onclick=()=>setHold(!held);else{b.dataset.record=key;b.onclick=()=>select(key)}$("controls").append(b)}
- projects.forEach((p,i)=>{
-  const b=elem("button","num"),visibility=i<7?"public":"private";
+ projectEntries.forEach(([p,i])=>{
+  const b=elem("button","num"),visibility=p[4]?"public":"private";
   b.dataset.record="p"+i;b.dataset.visibility=visibility;
   b.title=p[0]+" · "+visibility+" project";b.setAttribute("aria-label",pad(i+1)+" "+b.title);
   b.append(elem("b","",pad(i+1)),elem("span","",p[0]));b.onclick=()=>select("p"+i);
