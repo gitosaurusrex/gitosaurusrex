@@ -4,13 +4,19 @@ from urllib.parse import quote, urlsplit
 
 from telemetry import api
 
+# Console-only exclusions leave the repositories and existing deployments alone.
+HIDDEN_REPOSITORIES = {"atlas"}
+PROJECT_LINK_OVERRIDES = {
+    "astro-rush": ("https://gitosaurusrex.github.io/astro-rush/", "Play Now"),
+}
+
 
 def merge_projects(curated, repositories, owner):
     public = {
         repo["name"].casefold(): repo for repo in repositories
         if repo.get("visibility") == "public" and repo.get("private") is False
         and repo["owner"]["login"].casefold() == owner.casefold()
-        and repo["name"].casefold() != owner.casefold()
+        and repo["name"].casefold() not in HIDDEN_REPOSITORIES | {owner.casefold()}
     }
     result = []
     for record in curated:
@@ -31,11 +37,12 @@ def merge_projects(curated, repositories, owner):
         label = re.sub(r"[-_]+", " ", slug).strip() or slug
         record = [label, label, repo.get("description"),
                   repo.get("language") or "Language not reported by GitHub.", slug]
-        homepage = (repo.get("homepage") or "").strip()
+        link = PROJECT_LINK_OVERRIDES.get(slug.casefold())
+        homepage, link_label = link or ((repo.get("homepage") or "").strip(), "Project site")
         try:
             url = urlsplit(homepage)
             if url.scheme in {"http", "https"} and url.hostname and not (url.username or url.password):
-                record.extend([homepage, "Project site"])
+                record.extend([homepage, link_label])
         except ValueError:
             pass  # GitHub accepts free-form values in its homepage field.
         result.append(record)

@@ -6,6 +6,7 @@
   "lab-to-hub": "Move GitLab repositories to GitHub in batches. The scripts inventory projects, clean their histories and record the outcome of each import.",
   "scrum-study-course": "Practice the judgment behind Scrum with 160 original questions, timed rehearsals and spaced flashcards. Study progress stays in the browser.",
   "card-creator": "Children combine pictures, facts and titles into cards sized for a school project board. Print the sheet, cut out the cards and arrange the display.",
+  "astro-rush": "A single-page browser game built with three.js. Steer a Skiff through a walled space fortress where altitude decides what you can fly over and shoot. Includes a guided cadet run and two-player hot seat.",
   "private/08": "23 published editions. Research, drafting and independent fact-checking run as separate assignments. I review the evidence and make the final publication decision.",
   "private/09": "A briefing moves forward in time while a motel sequence unfolds backward. I use a shared story bible and screenplay to keep the two timelines and their visual continuity aligned.",
   "private/10": "Before drafting an essay, I test its premise, look for earlier work and ask an agent to challenge the argument. Source notes stay with each revision.",
