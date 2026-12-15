@@ -41,3 +41,10 @@ class BriefingTests(unittest.TestCase):
         self.assertEqual(rows[0][5:], demo[5:])
         self.assertEqual(rows[1][5:], ["https://gitosaurusrex.github.io/astro-rush/", "Play Now"])
         self.assertEqual(rows[2][5:], ["https://example.com/", "Project site"])
+
+    def test_console_links_directly_to_hustle_heights(self):
+        repository = {"name": "hustle-heights", "description": "Life sim", "private": False,
+                      "visibility": "public", "owner": {"login": "owner"}, "id": 6,
+                      "created_at": "2026-12-15", "homepage": None}
+        [row] = merge_projects([], [repository], "owner")
+        self.assertEqual(row[5:], ["https://gitosaurusrex.github.io/hustle-heights/", "Play Now"])
