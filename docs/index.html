@@ -16,7 +16,7 @@
 .project-bank + .project-bank{margin-top:16px}
 .catalog h2{display:flex;align-items:center;gap:9px;margin-bottom:9px}
 .catalog h2::before{content:"";width:6px;height:6px;border:1px solid currentColor}
-#crew-title::before{background:currentColor}
+#private-title::before{background:currentColor}
 .catalog h2::after{content:"";height:1px;background:#485052;flex:1}
 .number-row{display:flex;flex-wrap:wrap;gap:5px;--columns:9}
 .num{flex:1 0 calc(100% / var(--columns) - 5px);min-height:54px;color:#28251e;background:radial-gradient(ellipse at 54% 50%,#f6eacf 0%,#e6d6b6 67%,#b9a788 98%);box-shadow:inset 1px 1px 1px #fdf1db,inset -1px -3px 2px #a39075,0 2px 0 #000,0 0 0 1px #4f504b;border:2px solid #302f2b;text-align:center;padding:12px 9px;display:flex;align-items:center;justify-content:center}.num b{position:absolute;top:3px;left:6px;font:10px var(--mono);color:#51473a}.num span{text-transform:uppercase;text-wrap:balance;overflow-wrap:anywhere;font:650 12px/1.1 var(--panel);letter-spacing:.005em}.num::after{content:"";position:absolute;bottom:4px;right:5px;width:6px;height:6px;box-sizing:border-box;border:1px solid #38332b}.num[data-visibility="private"]::after{background:#38332b}.num[data-visibility="private"]{background:radial-gradient(ellipse at 52% 50%,#e4e2d5,#d7d4c6 70%,#a6a294)}
@@ -89,11 +89,11 @@
 <div class="control-panel"><h2 class="section-name">Display control</h2><div class="control-keys" id="controls"></div></div></div>
 <section class="catalog" id="registry" aria-label="Project registry">
   <section class="project-bank" aria-labelledby="public-title">
-    <h2 id="public-title">Public access</h2>
+    <h2 id="public-title">Crew access<span class="sr-only"> — public projects</span></h2>
     <div class="number-row" id="public-projects"></div>
   </section>
-  <section class="project-bank" aria-labelledby="crew-title">
-    <h2 id="crew-title">Crew only<span class="sr-only"> — private projects</span></h2>
+  <section class="project-bank" aria-labelledby="private-title">
+    <h2 id="private-title">Classified directives<span class="sr-only"> — private projects</span></h2>
     <div class="number-row" id="private-projects"></div>
   </section>
 </section></section>
