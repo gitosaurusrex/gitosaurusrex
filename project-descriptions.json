@@ -10,8 +10,6 @@
   "private/08": "23 published editions. Research, drafting and independent fact-checking run as separate assignments. I review the evidence and make the final publication decision.",
   "private/09": "A briefing moves forward in time while a motel sequence unfolds backward. I use a shared story bible and screenplay to keep the two timelines and their visual continuity aligned.",
   "private/10": "Before drafting an essay, I test its premise, look for earlier work and ask an agent to challenge the argument. Source notes stay with each revision.",
-  "private/11": "Scheduled research turns AI developments into sourced briefings. I use those records to develop columns, check the claims and decide what to publish.",
-  "private/12": "A shared story bible distinguishes what happened from what each narrator believes. Agents can flag continuity errors while preserving disagreements that belong in the story.",
-  "private/13": "The companion site turns the anthology’s fictional records into a browsable archive. Readers can follow incidents through case files, fragments and chronological indexes.",
-  "private/14": "Review proposed renames and folder changes against a browser export. Approved edits produce a new import file with a record of the decisions."
+  "private/11": "A 3D octagonal-tunnel rhythm game that charts your own music in the browser. Built with React, TypeScript, Three.js, Tailwind CSS and the Web Audio API.",
+  "private/12": "In this anthology, narrators disagree about the same events. I use a shared story bible to track what happened and what each narrator believes. In the companion archive, readers can follow an incident through case files, fragments and timelines to piece together their own account."
 }
