@@ -110,8 +110,8 @@ function makeReadme() {
   return [
     '<a href="' + site + '" title="Open the interactive AGT 6000 console">',
     '  <picture>',
-    '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png">',
-    '    <img src="' + assets + '/agt-6000.svg" width="100%" alt="Open the interactive AGT 6000 project console">',
+    '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png?v=2">',
+    '    <img src="' + assets + '/agt-6000.svg?v=2" width="100%" alt="Open the interactive AGT 6000 project console">',
     '  </picture>',
     '</a>',
     ''

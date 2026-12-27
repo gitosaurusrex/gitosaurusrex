@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 476" width="1120" height="476">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 507" width="1120" height="507">
 <title>AGT 6000 · Open the interactive project console</title>
 <desc>Eight displays flank a green oscilloscope. The language and commit displays show simulated calibration readings.</desc>
 <defs>
@@ -41,7 +41,11 @@ text{font-family:Bahnschrift,Arial,sans-serif}
   0% { transform: translateX(12px) scale(1, 0.89); }
   100% { transform: translateX(-14px) scale(1.03, 1.14); }
 }
+@keyframes illuminate{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
 @media(prefers-reduced-motion:no-preference){
+  .activation{animation:illuminate .55s ease-out 2.2s backwards}
+  .activation-label{animation:pulse 4s ease-in-out 2.75s infinite}
   .panel{animation:power .42s both}
   .crt{transform-origin:90px 90px;animation:ignition .335s ease-in-out var(--delay) both}
   .rotates.letters .code,.rotates.chart .diagram{animation:front 21s linear var(--rotate) infinite}
@@ -177,4 +181,11 @@ text{font-family:Bahnschrift,Arial,sans-serif}
 <use href="#sine" stroke="#20ff69" stroke-width="6" filter="url(#phosphor)"></use><use href="#sine" stroke="#aeffae" stroke-width="2.3"></use></g></g>
 
 </svg>
+<g class="activation" fill="#b0dedd">
+  <path d="M34 478H364M756 478H1086" stroke="#354646" stroke-width="1.4"/>
+  <g class="activation-label">
+    <text x="546" y="484" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="2.4" textLength="308" lengthAdjust="spacingAndGlyphs">CLICK ANYWHERE TO ACTIVATE</text>
+    <path d="M714 485l14-14m-13 0h13v13" stroke="#b0dedd" fill="none" stroke-width="2.4"/>
+  </g>
+</g>
 </svg>
