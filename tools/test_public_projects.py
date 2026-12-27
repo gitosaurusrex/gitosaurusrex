@@ -47,4 +47,4 @@ class BriefingTests(unittest.TestCase):
                       "visibility": "public", "owner": {"login": "owner"}, "id": 6,
                       "created_at": "2026-12-15", "homepage": None}
         [row] = merge_projects([], [repository], "owner")
-        self.assertEqual(row[5:], ["https://gitosaurusrex.github.io/hustle-heights/", "Play Now"])
+        self.assertEqual(row[5:], ["https://hustle-heights-alpha.vercel.app/", "Play Now"])

@@ -8,7 +8,7 @@ from telemetry import api
 HIDDEN_REPOSITORIES = {"atlas"}
 PROJECT_LINK_OVERRIDES = {
     "astro-rush": ("https://gitosaurusrex.github.io/astro-rush/", "Play Now"),
-    "hustle-heights": ("https://gitosaurusrex.github.io/hustle-heights/", "Play Now"),
+    "hustle-heights": ("https://hustle-heights-alpha.vercel.app/", "Play Now"),
 }
 
 
