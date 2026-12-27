@@ -106,12 +106,14 @@ function keySvg(record) {
 
 // The profile uses one linked image so the whole wall opens the console.
 function makeReadme() {
-  const assets = "https://raw.githubusercontent.com/gitosaurusrex/gitosaurusrex/main/assets";
+  // Pin both images to the same artwork revision so cached branch URLs cannot serve an older wall.
+  const revision = "be986c2d738bbb8954ea706ebe167b818f3644e2";
+  const assets = `https://raw.githubusercontent.com/gitosaurusrex/gitosaurusrex/${revision}/assets`;
   return [
     '<a href="' + site + '" title="Open the interactive AGT 6000 console">',
     '  <picture>',
-    '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png?v=2">',
-    '    <img src="' + assets + '/agt-6000.svg?v=2" width="100%" alt="Open the interactive AGT 6000 project console">',
+    '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png">',
+    '    <img src="' + assets + '/agt-6000.svg" width="100%" alt="Open the interactive AGT 6000 project console">',
     '  </picture>',
     '</a>',
     ''
