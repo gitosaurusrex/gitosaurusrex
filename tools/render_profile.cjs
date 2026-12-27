@@ -104,18 +104,20 @@ function keySvg(record) {
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 148 56"><title>'+xml(record.accessible)+'</title><defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="'+shades[0]+'"/><stop offset=".15" stop-color="'+shades[1]+'"/><stop offset=".85" stop-color="'+shades[1]+'"/><stop offset="1" stop-color="'+shades[2]+'"/></linearGradient></defs><rect width="148" height="56" rx="2" fill="#1a2022"/><rect x="3" y="3" width="142" height="49" rx="1" fill="url(#cap)"/><g fill="#232624" font-family="Arial,sans-serif">'+mark+label+'</g></svg>';
 }
 
-const base=site+"profile/v2/";
-const picture=r=>'<picture><source media="(max-width: 600px)" srcset="'+base+r.id+'-small.svg?v=1.1"><img src="'+base+r.id+'.svg?v=1.1" width="100%" alt="'+xml(r.alt)+'"></picture>';
-function bank(items){
-  return '<p>'+items.map(r=>'<a href="'+site+"#"+r.route+'" title="'+xml(r.accessible)+'"><img src="'+base+r.id+'-key.svg" width="109" alt="'+xml(r.accessible)+'"></a>').join(" ")+'</p>';
+// The profile uses one linked image so the whole wall opens the console.
+function makeReadme() {
+  const assets = "https://raw.githubusercontent.com/gitosaurusrex/gitosaurusrex/main/assets";
+  return [
+    '<a href="' + site + '" title="Open the interactive AGT 6000 console">',
+    '  <picture>',
+    '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png">',
+    '    <img src="' + assets + '/agt-6000.svg" width="100%" alt="Open the interactive AGT 6000 project console">',
+    '  </picture>',
+    '</a>',
+    ''
+  ].join("\n");
 }
-function makeReadme(records,footer) {
-  const controls=records.filter(r=>r.number===undefined),projects=records.filter(r=>r.number!==undefined);
-  const lines=['<picture><source media="(prefers-reduced-motion: reduce)" srcset="'+base+'wall-still.svg?v=3"><img src="'+base+'wall.svg?v=3" width="100%" alt="AGT 6000 telemetry wall with language mix, weekly commits and agent workflow"></picture>',"",
-    picture(records[0]),"",bank(controls),"","**PROJECT REGISTRY**","",bank(projects.slice(0,7)),bank(projects.slice(7)),"",
-    "**[Open the interactive AGT 6000 console ↗]("+site+")**","","<p><sub>"+footer+"</sub></p>",""];
-  return lines.join("\n");
-}
+
 async function main() {
   await fs.mkdir(assets,{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",headless:true});
@@ -141,8 +143,7 @@ async function main() {
     }
     for(const r of records)await fs.writeFile(path.join(assets,r.id+"-key.svg"),keySvg(r));
     if(process.argv[3]){
-      const footer=await page.locator(".console-footer small").innerHTML();
-      await fs.writeFile(process.argv[3],makeReadme(records,footer));
+      await fs.writeFile(process.argv[3],makeReadme());
     }
   }finally{await browser.close()}
 }
