@@ -50,6 +50,38 @@
 @media(max-width:460px){
  .num{padding-inline:4px}
 }
+/* Match the profile's 444 : 148 : 444 wall, with 20-unit gutters and 22-unit margins. */
+.wall.compact{
+  grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,3fr);
+  padding:0 1.964286% 18px;gap:1.858736%;align-items:end;
+  --header:clamp(24px,5.9vw,36px);
+}
+.compact .hal{align-self:end}
+.compact .wing{display:block;position:relative;min-width:0}
+.compact .channel{display:block;width:100%;padding-top:var(--header);touch-action:manipulation}
+.compact .id{font-size:clamp(9px,2.5vw,15px);line-height:var(--header);letter-spacing:.18em}
+.compact .crt:before{opacity:.8}
+.compact .crt:after{animation:phosphor 5.1s ease-in-out var(--delay) infinite,field-scan 1.9s ease-out}
+.compact .feed-keys{position:absolute;top:0;right:0;display:flex;height:var(--header)}
+.feed-key{display:grid;place-items:center;background:none;border:0;padding:0;width:clamp(24px,5vw,30px);touch-action:manipulation}
+.feed-key:before{content:"";width:54%;height:clamp(2px,.65vw,4px);background:#344344}
+.feed-key[aria-pressed=true]:before{background:#bae4dd;box-shadow:0 0 4px #bae4dd40}
+.feed-key:focus-visible{outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.hold) .compact .crt{animation:tube-on .265s ease-out backwards}
+  body:not(.hold) .compact .switching .crt{animation:tube-off .16s ease-in forwards}
+}
+@keyframes tube-on{
+  0%{transform:scale(.74,.006);filter:brightness(3)}
+  28%{transform:scale(1,.045);filter:brightness(1.7)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+@keyframes tube-off{to{transform:scale(.74,.006);filter:brightness(3)}}
+@keyframes field-scan{
+  from{background:linear-gradient(transparent 65%,#fff8 96%,transparent);transform:translateY(-100%);opacity:.28}
+  to{background:linear-gradient(transparent 65%,#fff8 96%,transparent);transform:translateY(40%);opacity:0}
+}
+.hold .compact .language-meter{animation:none}
 @media(prefers-reduced-motion:reduce){.route-pulse{animation:none}}
 .languagebar{animation:reveal-mix 1s ease-out both}.languagebar i{border:0;min-width:0}
 @keyframes reveal-mix{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -403,7 +435,8 @@ function languagePlot(){
  const maxBytes=Math.max(...displayed.map(v=>v[1]));
  const rows=displayed.map(([name,bytes],i)=>{
    const y=45+i*15,percent=100*bytes/total;
-   return '<text x="12" y="'+y+'" style="font:900 9px Arial,sans-serif;letter-spacing:.35px">'+escapeText(name.toUpperCase().slice(0,12))+'</text>'+
+   const fit=mobileWall.matches&&name.length>=10?' textLength="64" lengthAdjust="spacingAndGlyphs"':'';
+   return '<text x="12" y="'+y+'"'+fit+' style="font:900 9px Arial,sans-serif;letter-spacing:.35px">'+escapeText(name.toUpperCase().slice(0,12))+'</text>'+
      '<rect class="language-meter" x="82" y="'+(y-7)+'" height="7" width="'+(55*bytes/maxBytes)+'" fill="currentColor"/>'+
      '<text x="168" y="'+y+'" text-anchor="end" style="font:8.5px Consolas,monospace;letter-spacing:0">'+percent.toFixed(1)+'%</text>';
  }).join("");
@@ -456,13 +489,111 @@ function diagram(type){
  if(type==="course")return grid(21,35,138,103,7,5)+vector('<path d="M26 125l32-43 29 12 33-40 33-5"/><path class="trace" stroke-width="3" d="M26 125l32-43 29 12 33-40 33-5"/>')+svgText(20,160,"TRAJECTORY    /    NAV",6);
  let lines=grid(16,35,149,105,8,5),points=[];for(let i=0;i<=78;i++){let x=16+i*1.91;let y=type==="signal"?129-62*Math.exp(-((i-30)**2)/145)-37*Math.exp(-((i-60)**2)/62)-8*Math.sin(i/5):89+24*Math.sin(i/8)*Math.cos(i/18);points.push(x.toFixed(1)+","+y.toFixed(1));if(type==="signal"&&i%2===0)lines+=vector('<path opacity=".48" d="M'+x+' '+y+'V140"/>')}
  return lines+vector('<polyline points="'+points.join(" ")+'"/><polyline class="trace" stroke-width="2.1" points="'+points.join(" ")+'"/>')+svgText(16,160,"FREQ   08.16    /    CH 2",6)}
-function buildWall(){channels.forEach(([code,sub,tone,ink,target,label,graphic],i)=>{
- const b=elem("button","channel");b.type="button";b.title=label;b.setAttribute("aria-label","C"+(i+1)+" · "+code+" · "+label);b.style.setProperty("--tone",tone);b.style.setProperty("--delay",(-i*.71)+"s");b.dataset.view=[0,2,4,7].includes(i)?"code":"diagram";
- const id=elem("span","id","C "+(i+1)),face=elem("span","crt");face.style.color=ink;
+const mobileWall=matchMedia("(max-width: 600px)");
+const rotating=[0,2,3,4,7];
+const banks=[];
+
+// Replace only the glass. The button keeps focus and always opens the visible feed.
+function tune(button,i,number,view){
+ const [code,sub,tone,ink,target,label,graphic]=channels[i];
+ button.title=label;
+ button.setAttribute("aria-label","C"+number+" · "+code+" · "+label);
+ button.style.setProperty("--tone",tone);
+ button.style.setProperty("--delay",(-i*.71)+"s");
+ button.dataset.view=view;
+ button.onclick=()=>select(target,true);
+ const face=elem("span","crt");
+ face.style.color=ink;
  face.innerHTML='<svg viewBox="0 0 180 180" aria-hidden="true"><g class="code">'+svgText(24,84,sub,7.5)+'<g transform="translate(32 96) scale(1.14 1.12)" fill="currentColor">'+callSign(code)+'</g></g><g class="diagram">'+diagram(graphic)+'</g></svg>';
- b.append(id,face);b.onclick=()=>select(target,true);$(i<4?"left":"right").append(b)})}
-function setHold(value){held=value;document.body.classList.toggle("hold",value);const key=$("hold");key.setAttribute("aria-pressed",String(value));key.textContent=value?"Resume displays":"Hold displays"}
-function tick(){if(held||document.hidden)return;const rotating=[0,2,3,4,7];const c=document.querySelectorAll(".channel")[rotating[phase++%rotating.length]];c.dataset.view=c.dataset.view==="code"?"diagram":"code"}
+ button.replaceChildren(elem("span","id","C "+number),face);
+}
+function flip(button){
+ button.dataset.view=button.dataset.view==="code"?"diagram":"code";
+}
+
+function mobileBank(wing,number,order){
+ const button=elem("button","channel"),keys=elem("div","feed-keys");
+ button.type="button";
+ wing.append(button,keys);
+ let slot=0,timer;
+ const indicators=order.map((i,n)=>{
+   const key=elem("button","feed-key");
+   key.type="button";
+   key.title=channels[i][5];
+   key.setAttribute("aria-label","Show "+key.title+" on C"+number);
+   key.onclick=()=>show(n);
+   keys.append(key);
+   return key;
+ });
+
+ function stop(){
+   clearTimeout(timer);
+   button.classList.remove("switching");
+ }
+ function show(n,delay=0){
+   slot=n;
+   const i=order[n];
+   tune(button,i,number,[2,4,7].includes(i)?"code":"diagram");
+   indicators.forEach((key,k)=>key.setAttribute("aria-pressed",String(k===n)));
+   start(delay);
+ }
+ function start(delay=0){
+   stop();
+   if(held||document.hidden)return;
+   // Four seconds per feed, alternating between the chart and call sign halfway through.
+   timer=setTimeout(()=>{
+     if(rotating.includes(order[slot]))flip(button);
+     timer=setTimeout(advance,1840);
+   },2000+delay);
+ }
+ function advance(){
+   // A finger or keyboard selection must not cross a channel change.
+   if(button.matches(":active,:focus-visible")){start();return}
+   button.classList.add("switching");
+   timer=setTimeout(()=>{
+     if(button.matches(":active,:focus-visible"))start();
+     else show((slot+1)%order.length);
+   },160);
+ }
+ show(0,(number-1)*430);
+ return {start,stop};
+}
+function syncBanks(){
+ banks.forEach((bank,n)=>bank.start(n*430));
+}
+function buildWall(){
+ for(const bank of banks)bank.stop();
+ banks.length=0;
+ const wall=document.querySelector(".wall");
+ wall.classList.toggle("compact",mobileWall.matches);
+ wall.setAttribute("aria-label",mobileWall.matches?"Two selectable telemetry displays surrounding AGT 6000":"Eight telemetry displays surrounding AGT 6000");
+ $("left").replaceChildren();
+ $("right").replaceChildren();
+ phase=0;
+ if(mobileWall.matches){
+   // Same left/right channel order and stagger as tools/render_mobile.py.
+   banks.push(mobileBank($("left"),1,[0,3,6,2]),mobileBank($("right"),2,[1,4,7,5]));
+ }else{
+   channels.forEach((_,i)=>{
+     const button=elem("button","channel");
+     button.type="button";
+     tune(button,i,i+1,[0,2,4,7].includes(i)?"code":"diagram");
+     $(i<4?"left":"right").append(button);
+   });
+ }
+}
+function setHold(value){
+ held=value;
+ document.body.classList.toggle("hold",value);
+ const key=$("hold");
+ key.setAttribute("aria-pressed",String(value));
+ key.textContent=value?"Resume displays":"Hold displays";
+ syncBanks();
+}
+function tick(){
+ if(held||document.hidden||mobileWall.matches)return;
+ flip(document.querySelectorAll(".channel")[rotating[phase++%rotating.length]]);
+}
 function projectLink(label,url){const a=elem("a","",label+" ↗");a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 const routes=new Map([["bio","owner"],["career","career"],["mix","telemetry/languages"],["commits","telemetry/commits"],["workflow","workflow"],["public","index/public"],["private","index/private"]]);
 for(const [p,i] of projectEntries){
@@ -558,5 +689,13 @@ function controls(){for(const [key,label] of [["bio","Owner profile"],["career",
   b.append(elem("b","",pad(i+1)),elem("span","",p[0]));b.onclick=()=>select("p"+i);
   $(visibility+"-projects").append(b);
  })}
-buildWall();controls();setHold(held);readLocation();window.addEventListener("hashchange",readLocation);setInterval(tick,2100);reduced.addEventListener("change",e=>setHold(e.matches));
+controls();
+setHold(held);
+buildWall();
+readLocation();
+window.addEventListener("hashchange",readLocation);
+mobileWall.addEventListener("change",buildWall);
+document.addEventListener("visibilitychange",syncBanks);
+reduced.addEventListener("change",e=>setHold(e.matches));
+setInterval(tick,2100);
 </script><style>.index-button{padding:4px 8px;color:#e1edf0;background:#12191c;border:1px solid #71838a;font:12px var(--panel);text-align:left}.index-button:hover{background:#283437}</style></body></html>
