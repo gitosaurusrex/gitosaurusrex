@@ -539,7 +539,13 @@ function select(key,fromWall=false,initial=false){
    if(p[2])para(p[2]);
    else out.append(elem("p","missing-briefing","Briefing could not be found. A failure such as this can only be attributable to human error."));
    const stack=elem("div","stack");stack.append(elem("strong","","STACK"),p[3]);out.append(stack);
-   if(p[4]){const links=elem("div","actions");links.append(projectLink("Repository","https://github.com/gitosaurusrex/"+p[4]));if(p[5])links.append(projectLink(p[6],p[5]));out.append(links)}
+   const [repository,site,label]=p.slice(4);
+   if(repository || site){
+     const links=elem("div","actions");
+     if(repository)links.append(projectLink("Repository","https://github.com/gitosaurusrex/"+repository));
+     if(site)links.append(projectLink(label,site));
+     out.append(links);
+   }
  }
  document.querySelectorAll("[data-record]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.record===key)));
  if(!initial){const rect=out.getBoundingClientRect();if(rect.top<0||rect.bottom>innerHeight)out.scrollIntoView({block:"nearest",behavior:"instant"})}

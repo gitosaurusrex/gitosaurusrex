@@ -4,6 +4,37 @@ from public_projects import apply_descriptions, merge_projects
 
 
 class BriefingTests(unittest.TestCase):
+    def test_private_site_follows_alias_across_rebuilds_and_reordering(self):
+        records = [["Archive", "Archive", None, "HTML"], ["Other", "Other", None, "Python"]]
+        overrides = {
+            "private/Archive": {
+                "description": "Browse the records.",
+                "link": {"label": "Explore", "url": "https://example.com/archive/"},
+            }
+        }
+        apply_descriptions(records, overrides)
+        rebuilt = merge_projects(records[::-1], [], "owner")
+        other, archive = apply_descriptions(rebuilt, overrides)
+        self.assertEqual(other, ["Other", "Other", None, "Python"])
+        self.assertEqual(archive, ["Archive", "Archive", "Browse the records.", "HTML",
+                                   None, "https://example.com/archive/", "Explore"])
+
+    def test_custom_link_overrides_discovery_and_preserves_public_repository(self):
+        project = ["Demo", "Demo", "About", "HTML", "demo", "https://old.example/", "Site"]
+        link = {"url": "https://example.com/", "label": "Open"}
+        apply_descriptions([project], {"demo": {"link": link}})
+        self.assertEqual(project[2:], ["About", "HTML", "demo", "https://example.com/", "Open"])
+
+    def test_invalid_curated_links_and_unknown_private_aliases_fail_build(self):
+        for link in [{"url": "https://example.com/"},
+                     {"url": "https://example.com/", "label": " "},
+                     {"url": "javascript:alert(1)", "label": "Open"},
+                     {"url": "https://user:secret@example.com", "label": "Open"}]:
+            with self.subTest(link=link), self.assertRaises(ValueError):
+                apply_descriptions([], {"demo": {"link": link}})
+        with self.assertRaisesRegex(ValueError, "Unknown private project"):
+            apply_descriptions([], {"private/Missing": "Unmatched alias"})
+
     def test_precedence_for_featured_discovered_and_private_records(self):
         curated = [["Featured", "Featured", "Cached About", "Python", "featured"],
                    ["Alias", "Alias", None, "Markdown"]]
