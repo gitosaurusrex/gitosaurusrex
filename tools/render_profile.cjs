@@ -106,12 +106,16 @@ function keySvg(record) {
 
 // The profile uses one linked image so the whole wall opens the console.
 function makeReadme() {
-  // Pin both images to the same artwork revision so cached branch URLs cannot serve an older wall.
+  // Pin each layout to the commit containing its animated and still artwork.
   const revision = "be986c2d738bbb8954ea706ebe167b818f3644e2";
   const assets = `https://raw.githubusercontent.com/gitosaurusrex/gitosaurusrex/${revision}/assets`;
+  const mobileRevision = "1197a0984781c98c679d04b3e450a19d33a41299";
+  const mobile = `https://raw.githubusercontent.com/gitosaurusrex/gitosaurusrex/${mobileRevision}/assets`;
   return [
     '<a href="' + site + '" title="Open the interactive AGT 6000 console">',
     '  <picture>',
+    '    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="' + mobile + '/agt-6000-mobile-still.svg">',
+    '    <source media="(max-width: 600px)" srcset="' + mobile + '/agt-6000-mobile.svg">',
     '    <source media="(prefers-reduced-motion: reduce)" srcset="' + assets + '/agt-6000-still.png">',
     '    <img src="' + assets + '/agt-6000.svg" width="100%" alt="Open the interactive AGT 6000 project console">',
     '  </picture>',
